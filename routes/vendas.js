@@ -16,14 +16,23 @@ router.get('/', async (req, res) => {
             .populate('produto')
             .sort({ dataVenda: -1 });
 
-        const vendasFiltradas = vendas.filter(venda =>
-            venda.cliente &&
-            venda.cliente.nome.toLowerCase().includes(pesquisa.toLowerCase())
+        // Sem pesquisa, mostra todas as vendas (inclusive de clientes removidos)
+        const vendasFiltradas = pesquisa
+            ? vendas.filter(venda =>
+                venda.cliente &&
+                venda.cliente.nome.toLowerCase().includes(pesquisa.toLowerCase())
+            )
+            : vendas;
+
+        const totalValor = vendasFiltradas.reduce(
+            (soma, venda) => soma + (venda.valorTotal || 0),
+            0
         );
 
         res.render('vendas/listar', {
             vendas: vendasFiltradas,
-            pesquisa
+            pesquisa,
+            totalValor
         });
 
     } catch (erro) {

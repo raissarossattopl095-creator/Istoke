@@ -4,6 +4,8 @@ const router = express.Router();
 
 const Produto = require('../models/Produto');
 
+const escaparRegex = (texto) => String(texto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // ==========================================
 // LISTAR PRODUTOS E PESQUISAR
 // ==========================================
@@ -11,17 +13,34 @@ const Produto = require('../models/Produto');
 router.get('/', async (req, res) => {
     try {
         const pesquisa = req.query.busca || '';
+        const filtro = req.query.filtro === 'baixo' ? 'baixo' : 'todos';
+        const limite = req.app.locals.estoqueMinimo;
+        const termo = escaparRegex(pesquisa);
 
-        const produtos = await Produto.find({
+        const condicoes = {
             $or: [
-                { nome: { $regex: pesquisa, $options: 'i' } },
-                { codigo: { $regex: pesquisa, $options: 'i' } }
+                { nome: { $regex: termo, $options: 'i' } },
+                { codigo: { $regex: termo, $options: 'i' } }
             ]
-        }).sort({ nome: 1 });
+        };
+
+        // Filtro de estoque baixo: apenas produtos ativos abaixo do mínimo
+        if (filtro === 'baixo') {
+            condicoes.ativo = true;
+            condicoes.quantidade = { $lte: limite };
+        }
+
+        const [produtos, totalBaixo] = await Promise.all([
+            Produto.find(condicoes).sort({ nome: 1 }),
+            Produto.countDocuments({ ativo: true, quantidade: { $lte: limite } })
+        ]);
 
         res.render('produtos/listar', {
             produtos,
-            pesquisa
+            pesquisa,
+            filtro,
+            limite,
+            totalBaixo
         });
 
     } catch (erro) {

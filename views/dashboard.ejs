@@ -1,0 +1,121 @@
+<%- include('partials/inicio', { titulo: 'Dashboard', ativo: 'dashboard' }) %>
+
+<div class="ist-page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Visão geral do estoque, clientes e vendas.</p>
+    </div>
+    <a href="/vendas/novo" class="btn btn-istoke"><i class="bi bi-plus-lg"></i> Nova venda</a>
+</div>
+
+<!-- Indicadores -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="ist-card ist-stat">
+            <div class="ist-stat-top">Produtos <span class="ist-stat-icon"><i class="bi bi-box-seam"></i></span></div>
+            <div class="ist-stat-value"><%= totalProdutos %></div>
+            <div class="ist-stat-sub"><%= produtosAtivos %> ativos</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ist-card ist-stat">
+            <div class="ist-stat-top">Clientes <span class="ist-stat-icon"><i class="bi bi-people"></i></span></div>
+            <div class="ist-stat-value"><%= totalClientes %></div>
+            <div class="ist-stat-sub"><%= clientesAtivos %> ativos</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ist-card ist-stat">
+            <div class="ist-stat-top">Vendas <span class="ist-stat-icon"><i class="bi bi-receipt"></i></span></div>
+            <div class="ist-stat-value"><%= totalVendas %></div>
+            <div class="ist-stat-sub">registradas no total</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="ist-card ist-stat">
+            <div class="ist-stat-top">Faturamento <span class="ist-stat-icon"><i class="bi bi-cash-coin"></i></span></div>
+            <div class="ist-stat-value"><%= moeda(faturamentoTotal) %></div>
+            <div class="ist-stat-sub"><%= moeda(faturamentoMes) %> neste mês</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <!-- Faturamento por mês -->
+    <div class="col-lg-7">
+        <div class="ist-card h-100">
+            <div class="ist-card-head"><h2>Faturamento dos últimos 6 meses</h2></div>
+            <div class="ist-card-body">
+                <div class="ist-bars">
+                    <% meses.forEach(mes => { %>
+                        <div class="ist-bar" title="<%= moeda(mes.total) %>">
+                            <span class="ist-bar-valor"><%= mes.total > 0 ? moeda(mes.total) : '' %></span>
+                            <div class="ist-bar-fill" style="height: <%= Math.round((mes.total / maiorMes) * 100) %>%"></div>
+                            <span class="ist-bar-mes"><%= mes.rotulo %></span>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estoque baixo -->
+    <div class="col-lg-5">
+        <div class="ist-card h-100">
+            <div class="ist-card-head">
+                <h2>Estoque baixo
+                    <% if (totalEstoqueBaixo > 0) { %><span class="ist-badge warn ms-1"><%= totalEstoqueBaixo %></span><% } %>
+                </h2>
+                <a href="/produtos?filtro=baixo" class="small text-decoration-none">Ver todos</a>
+            </div>
+            <% if (produtosEstoqueBaixo.length === 0) { %>
+                <div class="ist-vazio"><i class="bi bi-check-circle"></i>Nenhum produto com estoque baixo.</div>
+            <% } else { %>
+                <% produtosEstoqueBaixo.forEach(produto => { %>
+                    <div class="ist-lista-item">
+                        <div>
+                            <div class="fw-medium"><%= produto.nome %></div>
+                            <small><%= produto.codigo %></small>
+                        </div>
+                        <% if (produto.quantidade === 0) { %>
+                            <span class="ist-badge danger">Sem estoque</span>
+                        <% } else { %>
+                            <span class="ist-badge warn"><%= produto.quantidade %> un.</span>
+                        <% } %>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Últimas vendas -->
+<div class="ist-card">
+    <div class="ist-card-head">
+        <h2>Últimas vendas</h2>
+        <a href="/vendas" class="small text-decoration-none">Ver todas</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table ist-table">
+            <thead>
+                <tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Qtd.</th><th class="text-end">Total</th></tr>
+            </thead>
+            <tbody>
+                <% if (ultimasVendas.length === 0) { %>
+                    <tr><td colspan="5" class="ist-vazio"><i class="bi bi-receipt"></i>Nenhuma venda registrada ainda.</td></tr>
+                <% } %>
+                <% ultimasVendas.forEach(venda => { %>
+                    <tr>
+                        <td><%= dataBR(venda.dataVenda) %></td>
+                        <td><%= venda.cliente ? venda.cliente.nome : 'Cliente removido' %></td>
+                        <td><%= venda.produto ? venda.produto.nome : 'Produto removido' %></td>
+                        <td><%= venda.quantidade %></td>
+                        <td class="text-end fw-semibold"><%= moeda(venda.valorTotal) %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('partials/fim') %>

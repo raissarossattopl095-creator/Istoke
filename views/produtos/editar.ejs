@@ -1,82 +1,12 @@
+<%- include('../partials/inicio', { titulo: 'Editar produto', ativo: 'produtos' }) %>
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Produto - Istoke</title>
-</head>
-<body>
+<div class="ist-page-head">
+    <div>
+        <h1>Editar produto</h1>
+        <p><%= produto.nome %> · <%= produto.codigo %></p>
+    </div>
+</div>
 
-    <h1>Editar Produto</h1>
+<%- include('../partials/form-produto', { acao: '/produtos/editar/' + produto._id, rotuloBotao: 'Salvar alterações', produto: produto }) %>
 
-    <form action="/produtos/editar/<%= produto._id %>" method="POST">
-
-        <div>
-            <label for="codigo">Código:</label>
-            <input
-                type="text"
-                id="codigo"
-                name="codigo"
-                value="<%= produto.codigo %>"
-                required
-            >
-        </div>
-
-        <div>
-            <label for="nome">Nome:</label>
-            <input
-                type="text"
-                id="nome"
-                name="nome"
-                value="<%= produto.nome %>"
-                required
-            >
-        </div>
-
-        <div>
-            <label for="preco">Preço:</label>
-            <input
-                type="number"
-                id="preco"
-                name="preco"
-                step="0.01"
-                value="<%= produto.preco %>"
-                required
-            >
-        </div>
-
-        <div>
-            <label for="quantidade">Quantidade:</label>
-            <input
-                type="number"
-                id="quantidade"
-                name="quantidade"
-                value="<%= produto.quantidade %>"
-                required
-            >
-        </div>
-
-        <div>
-            <label for="ativo">Situação:</label>
-            <select id="ativo" name="ativo" required>
-
-                <option value="true" <%= produto.ativo ? 'selected' : '' %>>
-                    Ativo
-                </option>
-
-                <option value="false" <%= !produto.ativo ? 'selected' : '' %>>
-                    Inativo
-                </option>
-
-            </select>
-        </div>
-
-        <button type="submit">Salvar alterações</button>
-
-        <a href="/produtos">Cancelar</a>
-
-    </form>
-
-</body>
-</html>
+<%- include('../partials/fim') %>

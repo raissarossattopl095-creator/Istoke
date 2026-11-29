@@ -1,0 +1,98 @@
+<%
+    const _v = (typeof venda !== 'undefined' && venda) ? venda : null;
+    const _clienteSel = _v ? String(_v.cliente) : '';
+    const _produtoSel = _v ? String(_v.produto) : '';
+%>
+<div class="ist-card ist-form">
+    <div class="ist-card-body">
+        <form action="<%= acao %>" method="POST">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="cliente" class="form-label">Cliente</label>
+                    <select name="cliente" id="cliente" class="form-select" required>
+                        <option value="">Selecione um cliente</option>
+                        <% clientes.forEach(c => { %>
+                            <option value="<%= c._id %>" <%= String(c._id) === _clienteSel ? 'selected' : '' %>>
+                                <%= c.nome %> - <%= c.cpf %><%= c.ativo ? '' : ' (inativo)' %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label for="produto" class="form-label">Produto</label>
+                    <select name="produto" id="produto" class="form-select" required>
+                        <option value="">Selecione um produto</option>
+                        <% produtos.forEach(p => {
+                            // Na edição, a quantidade da própria venda volta ao estoque disponível
+                            const disponivel = p.quantidade + (String(p._id) === _produtoSel ? _v.quantidade : 0);
+                        %>
+                            <option value="<%= p._id %>"
+                                    data-preco="<%= p.preco %>"
+                                    data-estoque="<%= disponivel %>"
+                                    <%= String(p._id) === _produtoSel ? 'selected' : '' %>>
+                                <%= p.nome %> | Estoque: <%= disponivel %> | <%= moeda(p.preco) %><%= p.ativo ? '' : ' (inativo)' %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="quantidade" class="form-label">Quantidade</label>
+                    <input type="number" name="quantidade" id="quantidade" class="form-control" min="1" step="1"
+                           value="<%= _v ? _v.quantidade : '' %>" required>
+                    <div id="estoqueDisponivel" class="form-text">Selecione um produto para consultar o estoque.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="valorTotal" class="form-label">Valor total</label>
+                    <input type="text" id="valorTotal" class="form-control fw-semibold" value="R$ 0,00" readonly>
+                </div>
+
+                <div class="col-12 ist-form-actions">
+                    <button type="submit" class="btn btn-istoke"><i class="bi bi-check-lg"></i> <%= rotuloBotao %></button>
+                    <a href="/vendas" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const produtoSelect = document.getElementById('produto');
+        const quantidadeInput = document.getElementById('quantidade');
+        const valorTotalInput = document.getElementById('valorTotal');
+        const estoqueDisponivel = document.getElementById('estoqueDisponivel');
+
+        function calcularTotal() {
+            const opcao = produtoSelect.selectedOptions[0];
+            const preco = Number(opcao.dataset.preco || 0);
+            const estoque = Number(opcao.dataset.estoque || 0);
+            const quantidade = Number(quantidadeInput.value || 0);
+
+            if (!opcao.value) {
+                estoqueDisponivel.textContent = 'Selecione um produto para consultar o estoque.';
+                valorTotalInput.value = 'R$ 0,00';
+                return;
+            }
+
+            quantidadeInput.max = estoque;
+            estoqueDisponivel.textContent = 'Estoque disponível: ' + estoque + ' unidades.';
+
+            if (quantidade > estoque) {
+                valorTotalInput.value = 'Estoque insuficiente';
+                return;
+            }
+
+            valorTotalInput.value = (preco * quantidade).toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        produtoSelect.addEventListener('change', calcularTotal);
+        quantidadeInput.addEventListener('input', calcularTotal);
+        calcularTotal();
+    })();
+</script>

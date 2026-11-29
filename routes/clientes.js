@@ -4,6 +4,8 @@ const router = express.Router();
 
 const Cliente = require('../models/Cliente');
 
+const escaparRegex = (texto) => String(texto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // ==========================================
 // LISTAR CLIENTES E PESQUISAR POR CPF
 // ==========================================
@@ -14,7 +16,7 @@ router.get('/', async (req, res) => {
 
         const clientes = await Cliente.find({
             cpf: {
-                $regex: pesquisa,
+                $regex: escaparRegex(pesquisa),
                 $options: 'i'
             }
         }).sort({ nome: 1 });
